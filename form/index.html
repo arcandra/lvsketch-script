@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Sketch Calculation Sheet</title>
+<meta name="claude:search" content="A fill-in form for closed tank level sketches with DP level transmitters. Choose one of six setups (impulse tubing, remote seals or flange mounted, with dry or wet leg), enter project details, elevations and specific gravities, with a list of remote seal fill fluids, and read the LRV, URV, span, calibration table and a labelled tank drawing that update when Calculate/Update is pressed, with a choice of pressure unit. Also called a DP level range calculator. White page, black line drawing, yellow transmitter.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--soft:light-dark(#5b5b57,#b4b4ad);--slab:light-dark(#ececE8,#282826);--rule:light-dark(#8b8b85,#77776f);--liq:light-dark(#cbdfec,#2b4a5e);--proc:light-dark(#1d5f8f,#7fbde6);--oil:light-dark(#b4520f,#f09a5b);--wet:light-dark(#11705a,#62c9ad);--bad:light-dark(#b3201a,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",Arial,sans-serif;overflow-x:clip}
+header,main{max-width:1500px;margin:auto;padding:24px max(16px,3vw)}
+header{padding-bottom:0}header::after{content:"";display:block;border-top:1px solid var(--rule);margin-top:12px}
+h1{font-size:26px;line-height:1.05;font-weight:500;margin:0 0 8px}
+#sub{display:inline-block;background:#666661;color:#fff;font-size:14px;padding:3px 12px;border-radius:8px;margin:0}
+h2{font-size:19px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 8px;max-width:68ch}
+main{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1240px){main{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+form{background:var(--slab);padding:20px;align-self:start;display:grid;gap:22px}@media(min-width:620px){form{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}form .row,.wide{grid-column:1/-1}.wide .two{column-gap:24px}}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+legend{font-weight:700;font-size:19px;padding:0;margin-bottom:6px}
+small{font-size:14px;color:var(--soft);display:block}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:2px 12px;align-items:center}
+.f .err{grid-column:1/-1;color:var(--bad);font-size:14px}.f .err:empty{display:none}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:8px 10px;border-radius:0;width:100%}
+.f input{text-align:right}
+input.ex{color:var(--soft);font-style:italic}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+button:disabled{opacity:.5;cursor:default}button{cursor:pointer;width:auto;font-weight:500;padding-inline:16px}
+:is(input,select,button):focus-visible{outline:3px solid var(--proc);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+[hidden]{display:none!important}
+.note{border:1px solid var(--rule);padding:10px 12px;margin:0 0 14px;max-width:none}
+#calc{background:#0b57a4;border-color:#0b57a4;color:#fff;font-weight:700;flex:1 1 100%}
+.note.bad{border:2px solid var(--bad)}.note ul{margin:4px 0 0;padding-left:20px}
+section{margin-bottom:28px}
+.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:540px;height:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}
+#steps{display:grid;gap:12px 24px}#steps .b{border-top:1px solid var(--rule);padding-top:8px;font-variant-numeric:tabular-nums}#steps p{margin:0 0 3px}#steps b{font-size:18px}
+#big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}dt,.u{font-size:15px;color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums}.v{font-size:clamp(24px,3.4vw,42px);line-height:1.1;font-weight:500}
+#draw svg{max-width:860px;margin:auto}#cal .on{font-weight:700}
+/* Only in print: grouped inputs, result beside its calculation, approval box */
+@media screen{#groups,.res,.p,#sign{display:none}}
+main>div{container-type:inline-size}
+@container (min-width:560px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}#steps b{font-size:17px}}
+#where{font-size:14px;color:var(--soft);max-width:none;margin:10px 0 0}
+#sign table{max-width:520px;margin-left:auto;table-layout:fixed}#sign :is(th,td){border:1px solid var(--rule);text-align:center}
+#sign td{height:104px;vertical-align:bottom;text-align:left;font-size:13px;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.two label{display:grid;gap:4px;align-content:end}
+input[readonly]{background:var(--slab)}
+
+@media(max-width:600px){table{font-size:14px}}
+</style></head><body>
+<header><h1>Level Sketch Calculation Sheet</h1>
+<p id="sub">for Closed Tank DP Transmitter</p></header>
+<main>
+<form id="form" autocomplete="off">
+<fieldset class="wide"><legend>Setup</legend>
+<div class="two"><label>Transmitter type<select id="case">
+<optgroup label="Ordinary DP with tubing"><option value="1">1. Tubing, dry leg</option><option value="2">2. Tubing, wet leg</option></optgroup>
+<optgroup label="Remote seal or flange mounted"><option value="3">3. Two remote seals</option><option value="4">4. Flange on H, remote seal on L</option><option value="5">5. Flange on H, dry leg on L</option><option value="6">6. Flange on H, wet leg on L</option></optgroup>
+</select></label><label>Pressure unit<select id="unit"><option value="mmH2O">mmH₂O</option><option value="inH2O">inH₂O</option><option value="kPa">kPa</option><option value="mbar">mbar</option></select></label></div>
+<div class="two"><label>Tank Number<input id="tank" maxlength="60"></label><label>Instrument Tag Number<input id="tag" maxlength="60"></label></div>
+<div class="two"><label>Manufacturer<input id="brand" maxlength="40"></label><label>Model<input id="model" maxlength="40"></label></div>
+<div class="two" id="caps"><label id="f-capH">H capillary length, m<input id="capH" inputmode="decimal" maxlength="8"></label><label id="f-capL">L capillary length, m<input id="capL" inputmode="decimal" maxlength="8"></label></div>
+</fieldset>
+<fieldset id="heights"><legend>Elevations, mm</legend><small>Vertical heights, all from the same reference, such as grade or the tank bottom.</small></fieldset>
+<fieldset id="sgs"><legend>Specific gravity</legend><small>Relative to water, which is 1.0.</small></fieldset>
+<div class="row"><button type="submit" id="calc">Calculate/Update</button><button type="button" id="clear">Clear</button><button type="button" id="example">Load example</button></div>
+<fieldset class="wide"><legend>Project</legend>
+<label for="user">Preparer</label><input id="user" maxlength="60">
+<label for="date">Date</label><input id="date" type="date">
+<label for="plant">Plant</label><input id="plant" maxlength="40">
+<label for="area">Unit/Area</label><input id="area" maxlength="40">
+</fieldset>
+</form>
+<div>
+<div id="msg" aria-live="polite"></div><div id="sheet"><div id="warn"></div>
+<section id="groups"></section>
+<section id="top"><dl id="big"></dl></section>
+<section id="draw"><h2 id="dtitle"></h2><div class="scroll" id="svg" tabindex="0" role="group" aria-label="Tank sketch"></div></section>
+<div id="bottom">
+<section id="work"><div class="b hd"><h2>Calculation</h2><h2 class="p">Result</h2></div><div id="steps"></div><p id="where"></p></section>
+<section id="cal"><h2>Calibration table</h2><table><thead><tr id="ch"></tr></thead><tbody id="rows"></tbody></table></section>
+</div>
+<section id="sign"><div id="notes"><div>Notes:</div><div></div><div></div><div></div></div><table><thead><tr><th>Prepared by</th><th>Reviewed by</th><th>Approved by</th></tr></thead><tbody><tr><td>Name:<br>Date:</td><td>Name:<br>Date:</td><td>Name:<br>Date:</td></tr></tbody></table></section>
+</div></div>
+</main>
+<script>
+{
+/*CALC*/
+const CASES={
+1:{name:'Tubing, dry leg',formula:'DP = SG × h',h:'tubing',l:'dry'},
+2:{name:'Tubing, wet leg',formula:'DP = SG × h − SGf × hL',h:'tubing',l:'wet'},
+3:{name:'Two remote seals',formula:'DP = SG × h − SGf × D',h:'capillary',l:'capillary'},
+4:{name:'Flange on H, remote seal on L',formula:'DP = SG × h − SGf × D',h:'flange',l:'capillary'},
+5:{name:'Flange on H, dry leg on L',formula:'DP = SG × h',h:'flange',l:'dry'},
+6:{name:'Flange on H, wet leg on L',formula:'DP = SG × h − SGf × D',h:'flange',l:'wet'}};
+// Parts of DP (H side minus L side) with the liquid at elevation z: [name, SG, height mm, sign]
+function terms(t,z){
+  const c=CASES[t.case],tub=c.h==='tubing',zr=tub?t.tx:t.h,a=[['Liquid above H nozzle',t.sg,z-t.h,1]];
+  if(t.vap)a.push(['Vapor, level to L nozzle',t.vap,t.l-z,1]);
+  if(tub)a.push(['H tubing, nozzle to transmitter',t.tube,t.h-t.tx,1]);
+  if(c.l==='dry'){if(t.vap)a.push(['Gas in dry leg',t.vap,t.l-zr,-1])}
+  else a.push([c.l==='wet'?'Wet leg':'Oil, H nozzle to L nozzle',t.fill,t.l-zr,-1]);
+  return a}
+const dp=(t,z)=>terms(t,z).reduce((s,[,g,h,k])=>s+k*g*h,0);
+function check(t){
+  const e=[],w=[],c=CASES[t.case];
+  if(t.z100<=t.z0)e.push('The 100% level must be higher than the 0% level.');
+  if(t.l<=t.h)e.push('The L nozzle must be higher than the H nozzle.');
+  if(t.z0<t.h)e.push("The 0% level is below the H nozzle, so it can't be measured.");
+  if(t.z100>t.l)e.push("The 100% level is above the L nozzle, so it can't be measured.");
+  if(t.sg<=0)e.push('The liquid SG must be more than 0.');
+  if(t.vap<0||t.vap>=t.sg)e.push('The vapor SG must be 0 or more, and less than the liquid SG.');
+  if(c.l!=='dry'&&t.fill<=0)e.push('The fill fluid SG must be more than 0.');
+  if(c.h==='tubing'&&t.tube<=0)e.push('The H tubing liquid SG must be more than 0.');
+  if(c.h==='tubing'&&t.tx>t.h)w.push('The transmitter is above the H nozzle. On liquid service, mount it at or below the H nozzle so gas can vent back.');
+  if(c.h==='capillary'&&t.tx>t.h)w.push("The transmitter is above the H seal. The range is the same, but check the maker's limits, above all if the tank can be under vacuum.");
+  if(t.z100-t.z0<100)w.push('The level range is under 100 mm. Are all heights in mm?');
+  if(t.sg>3||(c.l!=='dry'&&t.fill>3))w.push('An SG is above 3. SG is relative to water (1.0), not kg/m³.');
+  return[e,w]}
+function parse(s,height){
+  s=s.trim();
+  if(height&&/^[+-]?\d{1,3}[.,]\d{3}$/.test(s))throw Error('Type mm with no separator, such as 3500.');
+  if(!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s))throw Error('Type a number, such as '+(height?'3500.':'0.8.'));
+  return parseFloat(s.replace(',','.'))}
+// LRV or URV as written on paper: [symbol of SG, symbol of height, SG, height mm, sign]
+function steps(t,z,n){
+  const c=CASES[t.case],tub=c.h==='tubing',zr=tub?t.tx:t.h,top=tub?'hL':'D',a=[];
+  if(tub&&t.tube!==t.sg)a.push(['SG',`(${n} − hN)`,t.sg,z-t.h,1],['SGt','hN',t.tube,t.h-t.tx,1]);
+  else a.push(['SG',n,t.sg,z-zr,1]);
+  if(t.vap)a.push(['SGv',`(${top} − ${n})`,t.vap,t.l-z,1]);
+  if(c.l==='dry'){if(t.vap)a.push(['SGv',top,t.vap,t.l-zr,-1])}else a.push(['SGf',top,t.fill,t.l-zr,-1]);
+  return a}
+const UNITS={mmH2O:['mmH₂O',1,1],inH2O:['inH₂O',1/25.4,2],kPa:['kPa',.00980665,3],mbar:['mbar',.0980665,2]};
+/*END*/
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=(v,p=1)=>{const s=String(+v.toFixed(p));return s==='-0'?'0':s.replace('-','−')},fix=(v,p)=>{const s=v.toFixed(p);return(+s===0?s.replace('-',''):s).replace('-','−')};
+const HEIGHTS=[['l','L nozzle centerline'],['z100','100% level'],['z0','0% level'],['h','H nozzle centerline'],['tx','Transmitter centerline']],
+ SGS=[['sg','Tank liquid','At operating temperature'],['fill','Fill fluid',''],['tube','H tubing liquid','Blank = same as tank'],['vap','Vapor','Blank = ignore it']],
+ ALL=[...HEIGHTS,...SGS],OPT={tube:1,vap:1},EX={tank:'T-101',tag:'LT-101',l:'3800',z100:'3500',z0:'500',h:'500',tx:'0',sg:'0.8',fill:'1.0',tube:'',vap:'',fluid:'other',date:'',user:'',plant:'',area:'',brand:'',model:'',capH:'',capL:''};
+// Remote seal fill fluids: SG at 25 °C, from Rosemount technical note 00840-2100-4016 Rev FE. The vacuum versions have the same SG
+const FLUIDS={'Silicone 200':'0.934','Tri-Therm 300':'0.795','Silicone 704':'1.07','Silicone 705':'1.09','UltraTherm 805':'1.20','SYLTHERM XLT':'0.85','Inert (halocarbon)':'1.85','Neobee M-20':'0.94','Glycerin and water':'1.13','Propylene glycol and water':'1.02'};
+const INFO=['user','plant','area','brand','model','capH','capL'];
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const field=([id,l,s],hgt)=>`<div class="f" id="f-${id}"><label for="${id}"><span id="n-${id}">${l}</span><small id="s-${id}">${s||''}</small></label><input id="${id}" ${hgt?'':'inputmode="decimal"'} aria-describedby="e-${id}"><span class="err" id="e-${id}"></span></div>`;
+$('heights').insertAdjacentHTML('beforeend',HEIGHTS.map(f=>field(f,1)).join(''));
+$('sgs').insertAdjacentHTML('beforeend',SGS.map(f=>field(f,0)).join(''));
+$('f-fill').insertAdjacentHTML('beforebegin',`<div id="f-fluid" style="display:grid;gap:4px"><label for="fluid">Fill fluid</label><select id="fluid"><option value="">Select a fill fluid</option>${Object.entries(FLUIDS).map(([n,g])=>`<option value="${n}">${n} (${g})</option>`).join('')}<option value="other">Other (type the SG)</option></select></div>`);
+const KEY='level-sketch-form-v1',fresh=()=>({case:'2',unit:'mmH2O',v:{...EX},ex:Object.keys(EX).filter(k=>EX[k]&&k!=='fluid')});
+// S.r holds the inputs of the last calculation; the results on screen always come from it
+let S=fresh(),stale=false,tried=false;
+const valid=d=>d&&CASES[d.case]&&d.v&&Array.isArray(d.ex);
+
+// Tank drawing: vessel with dished heads on two legs. a and b are the top and bottom of the straight shell
+const vessel=(a,b)=>({path:`M270,${a}A70,30 0 0 1 410,${a}V${b}A70,30 0 0 1 270,${b}Z`,
+  back:`<path d="M284,${b+12}V${b+52}M396,${b+12}V${b+52}" stroke="var(--ink)" stroke-width="7"/><path d="M272,${b+53}H296M384,${b+53}H408" stroke="var(--ink)" stroke-width="4"/>`,
+  front:`<path d="M270,${a}H410M270,${b}H410" stroke="var(--rule)" stroke-width="1.2"/>`,top:a-30,bot:b+55});
+function sketch(t,L){
+  const c=CASES[t.case],flange=c.h==='flange',tub=c.h==='tubing',ztx=flange?t.h:t.tx,lv=[...new Set([t.h,t.z0,t.z100,t.l,...(ztx>t.h&&ztx<t.l?[ztx]:[])])].sort((a,b)=>b-a),tot=lv[0]-lv.at(-1)||1,P=new Map();
+  // The tank is always the same size: 290 from L nozzle to H nozzle. A transmitter outside that range sits a fixed distance away
+  let y=112;lv.forEach((z,i)=>{if(i)y+=52+(290-52*(lv.length-1))*(lv[i-1]-z)/tot;P.set(z,y)});
+  if(!P.has(ztx))P.set(ztx,ztx>t.l?P.get(t.l)-52:P.get(t.h)+70);
+  const yh=P.get(t.h),y0=P.get(t.z0),y1=P.get(t.z100),yl=P.get(t.l),yt=P.get(ztx),K=vessel(yl-22,yh+28),s=[];
+  const line=(p,col='var(--ink)',w=1.2,d='',x='')=>s.push(`<path d="M${p.map(q=>q.join()).join('L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${d}" ${x}/>`),
+   text=(x,y,m,a='start',b=400,col='var(--ink)',z=15)=>s.push(`<text x="${x}" y="${y}" text-anchor="${a}" font-weight="${b}" font-size="${z}" fill="${col}">${esc(m)}</text>`),
+   dim=(x,a,b,n,v)=>{if(Math.abs(a-b)>1){line([[x,a],[x,b]],undefined,1.2,'','marker-start="url(#ar)" marker-end="url(#ar)"');text(x+7,(a+b)/2+5,`${n} = ${v}`,'start',700)}else text(x+7,a-26,`${n} = ${v}`,'start',700)};
+  s.push(K.back,`<path d="${K.path}" fill="var(--slab)"/><g clip-path="url(#in)"><rect x="270" y="${y1}" width="140" height="${K.bot-y1}" fill="var(--liq)"/></g>`,K.front,`<path d="${K.path}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`);
+  if(L.tank)text(340,K.top-10,L.tank,'middle',700,undefined,17);
+  text(340,(y0+y1)/2-2,'Liquid','middle',700);text(340,(y0+y1)/2+18,'SG = '+L.sg,'middle');
+  const yr=tub?yt:yh;
+  line([[12,y1],[410,y1]],undefined,1.2,'5 4');line([[122,y0],[410,y0]],undefined,1.2,'5 4');line([[12,yr],[tub?450:270,yr]],undefined,1.2,'2 4');
+  if(y1-yl>50){['Vapor',L.vap].forEach((m,i)=>s.push(`<text x="340" y="${(yl+y1)/2-3+18*i}" text-anchor="middle" font-weight="${i?400:700}" font-size="15" fill="var(--ink)" stroke="var(--slab)" stroke-width="5" paint-order="stroke">${esc(m)}</text>`))}else text(340,yl-28,'Vapor '+L.vap,'middle',400,undefined,13);
+  text(263,y1-7,`100% level  EL ${L.z100}`,'end');text(263,y0-7,`0% level  EL ${L.z0}`,'end');
+  text(yr<y0?28:12,yr<y0?yr-8:yr+19,'From '+(tub?'transmitter centerline':'H nozzle centerline'),'start',400,'var(--soft)',14);
+  dim(20,y1,yr,'h100',L.h100);dim(130,y0,yr,'h0',L.h0);
+  const ST={proc:['var(--proc)',6,''],dry:['var(--rule)',6,'10 6'],wet:['var(--wet)',6,''],capillary:['var(--oil)',3,'']};
+  const leg=(yn,x,st)=>line(Math.abs(yn-yt)<1?[[411,yn],[450,yn]]:[[411,yn],[x,yn],[x,yn<yt?yt-20:yt+20]],...ST[st]);
+  leg(yl,570,c.l);
+  if(flange)s.push(`<rect x="411" y="${yh-9}" width="39" height="18" fill="var(--rule)"/>`);else leg(yh,480,tub?'proc':'capillary');
+  for(const[yn,k]of[[yh,c.h],[yl,c.l]])if(k==='tubing'||k==='dry'||k==='wet')s.push(`<path d="M411,${yn-7}h9v-6h6v26h-6v-6h-9Z" fill="#8d959b" stroke="var(--ink)" stroke-width="1.2"/>`);
+  for(const[yn,k]of[[yh,c.h],[yl,c.l]])if(k==='capillary'||k==='flange')s.push(`<rect x="416" y="${yn-15}" width="9" height="30" fill="var(--ink)"/>`);
+  s.push(`<rect x="450" y="${yt-20}" width="150" height="40" fill="#ffe600" stroke="#111" stroke-width="1.5"/>`);
+  text(480,yt+6,'H','middle',700,'#111',17);text(525,yt+5,'DP','middle',400,'#111');text(570,yt+6,'L','middle',700,'#111',17);
+  text(yl<yt&&yt<yh?553:525,yt<yl?yt-28:yt+39,`Transmitter  EL ${L.tx}`,'middle');
+  if(yt<yl)text(403,yl-10,`L nozzle  EL ${L.l}`,'end',400,undefined,14);else text(432,yl-12,`L nozzle  EL ${L.l}`);
+  if(yt<yh)text(432,yh+24,`H nozzle  EL ${L.h}`);else text(403,yh+20,`H nozzle  EL ${L.h}`,'end',400,undefined,14);
+  const cap=c.l==='capillary',ym=cap&&yt-yl<130?(Math.max(yl,yt+50)+yh)/2:Math.abs(yl-yt)>1?(yl+yt)/2:yl-34,yo=tub?yt:yh;
+  if(tub&&L.sgt&&Math.abs(yt-yh)>1)yt>yh?text(488,(yh+yt-20)/2+5,L.sgt):text(432,yh+43,'H tubing '+L.sgt);
+  if(c.l==='dry')text(582,ym,'Dry leg (gas)');
+  else{const near=!cap&&Math.abs(yl-yt)>1&&Math.abs(yl-yt)<80; // no room for two lines beside a short leg
+    if(near)text(560,yt>yl?yl+20:yl-9,'Wet leg SGf = '+L.fill,'end',700,undefined,14);const a=near?[]:[...(cap&&L.fluid?['Fill fluid',...L.fluid.replace('glycol and','glycol\nand').split('\n')]:[cap?'Capillary oil':'Wet leg']),'SGf = '+L.fill],i0=(a.length-2)/2;
+    a.forEach((m,i)=>s.push(`<text x="560" y="${ym-4+19*(i-i0)}" text-anchor="end" font-weight="${i===a.length-1?700:400}" font-size="15" fill="var(--ink)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${esc(m)}</text>`));
+    line([[576,yl],[640,yl]],undefined,1.2,'5 4');line([[Math.abs(yo-yt)<1?600:490,yo],[640,yo]],undefined,1.2,'5 4');dim(632,yl,yo,tub?'hL':'D',L.top)}
+  text(12,518,'Elevations (EL) and heights in mm','start',400,'var(--soft)',14);
+  return`<svg viewBox="8 14 726 512" role="img" aria-label="Closed tank sketch with the entered elevations"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 Z" fill="var(--ink)"/></marker><clipPath id="in"><path d="${K.path}"/></clipPath></defs>${s.join('')}</svg>`}
+
+const list=(cls,head,a)=>`<div class="note ${cls}">${esc(head)}${a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
+const shown=k=>{const c=CASES[k];return{tx:c.h!=='flange',fill:c.l!=='dry',tube:c.h==='tubing'}};
+const fillName=k=>CASES[k].l==='wet'?'Wet leg liquid':'Capillary oil';
+const label=(id,k)=>id==='fill'?fillName(k)+' SG':id==='sg'?'Tank liquid SG':ALL.find(f=>f[0]===id)[1];
+const isH=id=>HEIGHTS.some(f=>f[0]===id);
+// Read a set of inputs: numbers, missing fields, typing errors
+function read(q){
+  const show=shown(q.case),t={case:+q.case,tx:0,fill:0},missing=[],errs={};
+  for(const[id]of ALL){if(show[id]===false)continue;const raw=q.v[id]||'';
+    if(!raw.trim()){if(!OPT[id])missing.push(id)}else try{t[id]=parse(raw,isH(id))}catch(x){errs[id]=x.message}}
+  if(CASES[q.case].h==='flange')t.tx=t.h;t.tube??=t.sg;t.vap??=0;
+  return{t,missing,errs}}
+const pack=q=>JSON.stringify([q.case,...ALL.map(f=>f[0]).filter(k=>shown(q.case)[k]!==false).map(k=>(q.v[k]||'').trim())]);
+
+// The form and its messages. Never touches the results.
+function form(){
+  const k=S.case,c=CASES[k],show=shown(k);
+  $('n-fill').textContent=fillName(k);const own=S.v.fluid==='other';$('f-fluid').hidden=!show.fill;$('fill').readOnly=!own;$('s-fill').textContent=own?(c.l==='wet'?'':'From the seal datasheet'):S.v.fluid?'At 25 °C':'';
+  $('caps').hidden=c.l!=='capillary';$('f-capH').hidden=c.h!=='capillary';
+  $('s-tx').textContent=c.h==='capillary'?'For the sketch only':'';
+  const{t,missing,errs}=read(S),left=[];
+  for(const[id]of ALL){const on=show[id]!==false,ex=S.ex.includes(id),e=tried&&errs[id]||'';
+    $('f-'+id).hidden=!on;$('e-'+id).textContent=e;$(id).setAttribute('aria-invalid',!!e);$(id).classList.toggle('ex',ex);if(on&&ex)left.push(label(id,k))}
+  for(const id of['tank','tag'])$(id).classList.toggle('ex',S.ex.includes(id));
+  const bad=Object.keys(errs).length,e=!bad&&!missing.length?check(t)[0]:[];let m='';
+  if(tried){if(bad)m+=list('bad','Fix the numbers marked in the form.',[]);
+    if(missing.length)m+=list('bad','Still needed:',missing.map(i=>label(i,k)));
+    if(e.length)m+=list('bad',"Can't calculate this tank:",e)}
+  if(stale=pack(S)!==pack(S.r))m+=list('old','A value has changed. Press Calculate/Update to get the new results.',[]);
+  if(left.length)m+=list('','Example values, shown in grey italics. Replace them with your own: '+left.join(', ')+'.',[]);
+  $('msg').innerHTML=m;
+  return!bad&&!missing.length&&!e.length}
+
+// The results. After a change they show -- until the next calculation; the drawing stays and follows the chosen type
+function results(){
+  const k=S.case,c=CASES[k],now=read(S),t=stale?read({case:k,v:S.r.v}).t:now.t,w=stale?[]:check(t)[1],tub=c.h==='tubing',zr=tub?t.tx:t.h,D='--';
+  const ok=i=>!now.missing.includes(i)&&!now.errs[i];
+  const V=i=>(S.v[i]||'').trim(),tank=V('tank'),tag=V('tag'),[u,f,p]=UNITS[S.unit],P=v=>stale?D:fix(v*f,p);
+  const lo=dp(t,t.z0),hi=dp(t,t.z100);
+  const caps=[c.h==='capillary'&&['H',t.h],c.l==='capillary'&&['L',t.l]].filter(Boolean).map(([n,z])=>{let m=null;try{m=parse(V('cap'+n))}catch{}
+    if(!stale&&m!=null&&m*1000<Math.abs(z-t.tx))w.push(`The ${n} capillary (${num(m,2)} m) is shorter than the height between its seal and the transmitter (${num(Math.abs(z-t.tx)/1000,2)} m).`);
+    return m==null?'':`${n} ${num(m,2)} m`}).filter(Boolean);
+  const fluid=S.v.fluid==='other'?'':S.v.fluid,d=V('date').split('-'),show=shown(k);
+  $('warn').innerHTML=w.length?list('bad','Check this:',w):'';
+  $('dtitle').textContent=[tank&&'Tank/Vessel No. '+tank,tag&&'Tag No. '+tag,c.name].filter(Boolean).join(', ');
+  // Labels: the numbers in the form, and -- for a blank one or a height not yet calculated
+  const L={tank};
+  for(const[i]of ALL)L[i]=ok(i)&&now.t[i]!=null?num(now.t[i],isH(i)?1:4):D;
+  if(c.h==='flange')L.tx=L.h;
+  L.h0=stale?D:num(t.z0-zr);L.h100=stale?D:num(t.z100-zr);L.top=stale?D:num(t.l-zr);
+  L.vap=V('vap')?'SGv = '+L.vap:'SG ignored';L.sgt=V('tube')&&L.tube!==L.sg?'SGt = '+L.tube:'';L.fluid=fluid;
+  $('svg').innerHTML=sketch(t,L);
+  // Information group for print. Liquids and elevations are on the sketch
+  const groups=[
+    ['Project',[['Preparer',V('user')],['Date',d.length===3?`${+d[2]} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d[1]-1]} ${d[0]}`:''],['Plant',V('plant')],['Unit/Area',V('area')]]],
+    ['Transmitter',[['Type',c.name],['Manufacturer',V('brand')],['Model',V('model')],c.l==='capillary'&&['Capillary length',caps.join(', ')]]]];
+  const box=([h,a])=>`<div><h2>${h}</h2>${a.filter(Boolean).map(([n,v])=>`<div><span>${n}</span><span>${esc(v)}</span></div>`).join('')}</div>`;
+  $('groups').innerHTML=groups.map(box).join('');
+  $('big').innerHTML=[['LRV, 4 mA',lo],['URV, 20 mA',hi],['Span',hi-lo]].map(([n,v])=>`<div><dt>${n}</dt><dd class="v">${P(v)}</dd><dd class="u">${u}</dd></div>`).join('');
+  // All units on screen; print keeps the chosen one
+  const cls=i=>i===S.unit?'on':'o';
+  $('ch').innerHTML='<th>Level</th><th>mA</th>'+Object.entries(UNITS).map(([i,x])=>`<th class="${cls(i)}">${x[0]}</th>`).join('');
+  $('rows').innerHTML=[0,25,50,75,100].map(q=>{const v=dp(t,t.z0+(t.z100-t.z0)*q/100);
+    return`<tr><td>${q}%</td><td>${(4+.16*q).toFixed(1)}</td>${Object.entries(UNITS).map(([i,x])=>`<td class="${cls(i)}">${stale?D:fix(v*x[1],x[2])}</td>`).join('')}</tr>`}).join('');
+  const par=v=>v<0?`(${num(v)})`:num(v),join=(a,g)=>a.map((x,i)=>(x[4]<0?(i?' − ':'−'):i?' + ':'')+g(x)).join('');
+  const res=(n,v)=>`</div><div class="res"><span>${n}</span><strong>${P(v)}</strong><span>${u}</span></div></div>`,block=(name,z,n)=>{const a=steps(t,z,n),v=dp(t,z);
+    return`<div class="b"><div><p>${name} = ${join(a,x=>`(${x[0]} × ${x[1]})`)}</p>`+(stale?`<p>= ${D}</p>`:`<p>= ${join(a,x=>`(${num(x[2],4)} × ${par(x[3])})`)}</p>${a.length>1?`<p>= ${join(a,x=>{const y=x[2]*x[3];return y<0?`(${fix(y,1)})`:fix(y,1)})}</p>`:''}${f===1?'':`<p>= ${fix(v,1)} mmH₂O × ${+f.toPrecision(6)}</p>`}<p><b>= ${P(v)} ${u}</b></p>`)+res(name+(name==='LRV'?', 4 mA':', 20 mA'),v)};
+  $('steps').innerHTML=block('LRV',t.z0,'h0')+block('URV',t.z100,'h100')+`<div class="b"><div><p>Span = URV − LRV</p>`+(stale?`<p>= ${D}</p>`:`<p>= ${P(hi)} − ${lo<0?`(${P(lo)})`:P(lo)}</p><p><b>= ${P(hi-lo)} ${u}</b></p>`)+res('Span',hi-lo);
+  const sy=steps(t,t.z0,'h0'),has=x=>sy.some(y=>y[0]===x||y[1].includes(x)),from=tub?'transmitter':'H nozzle',v=(x,g)=>stale?D:g;
+  $('where').textContent=['DP = H side − L side, with heights in mm × SG = mmH₂O',`SG = tank liquid (${v(0,num(t.sg,4))})`,has('SGf')&&`SGf = ${fluid||fillName(k).toLowerCase()} (${v(0,num(t.fill,4))})`,has('SGt')&&`SGt = H tubing liquid (${v(0,num(t.tube,4))})`,has('SGv')&&`SGv = vapor (${v(0,num(t.vap,4))})`,
+    `h0 = ${from} to 0% level (${L.h0} mm)`,`h100 = ${from} to 100% level (${L.h100} mm)`,has('hN')&&`hN = transmitter to H nozzle (${v(0,num(t.h-t.tx))} mm)`,has(tub?'hL':'D')&&`${tub?'hL':'D'} = ${from} to L nozzle (${L.top} mm)`].filter(Boolean).join('; ')+'.';
+}
+const copyOf=()=>({case:S.case,v:{...S.v},ex:[...S.ex]});
+function calculate(){tried=true;if(!S.dated)$('date').value=S.v.date=today();if(form()){S.r=copyOf();tried=false;form()}results();save();}
+
+// Wet leg liquid and capillary oil are different fluids: don't carry one's SG over to the other
+const swapFill=()=>{const l=CASES[S.case].l;if(l==='dry'||l===(S.kind||'wet'))return;S.kind=l;const x=S.ex.includes('fill'),w=l==='wet';
+  S.v.fluid=w?'other':x?'Silicone 200':'';S.v.fill=x?(w?'1.0':FLUIDS['Silicone 200']):'';$('fluid').value=S.v.fluid;$('fill').value=S.v.fill};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}self.claude?.hot?.snapshot?.(()=>S)};
+const fill=()=>{$('case').value=S.case;for(const k in EX)$(k).value=S.v[k]||'';$('unit').value=S.unit;form();results()};
+$('form').addEventListener('submit',e=>{e.preventDefault();calculate()});
+$('form').addEventListener('input',e=>{const k=e.target.id;if(k==='unit')S.unit=e.target.value;else if(k==='case'){S.case=e.target.value;swapFill()}else if(k==='fluid'){S.v.fluid=e.target.value;S.v.fill=FLUIDS[S.v.fluid]||'';$('fill').value=S.v.fill;S.ex=S.ex.filter(x=>x!=='fill')}else if(k in EX){if(k==='date')S.dated=!!e.target.value;S.v[k]=e.target.value;S.ex=S.ex.filter(x=>x!==k)}tried=false;form();results();;save()});
+$('clear').onclick=()=>{S={...S,v:Object.fromEntries(Object.keys(EX).map(k=>[k,k==='fluid'&&CASES[S.case].l!=='capillary'?'other':k==='date'?today():''])),ex:[],dated:false};tried=false;fill();save();$('tank').focus()};
+$('example').onclick=()=>{S={...fresh(),case:S.case,unit:S.unit,r:S.r};S.v.date=today();swapFill();tried=false;fill();save()};
+const usable=q=>{if(!valid(q))return false;const x=read(q);return!x.missing.length&&!Object.keys(x.errs).length&&!check(x.t)[0].length};
+function start(d){if(valid(d))S=d;if(!UNITS[S.unit])S.unit='mmH2O';S.v.fluid??='other';if(!S.dated)S.v.date=today();if(!usable(S.r))S.r=usable(S)?copyOf():fresh();fill()}
+let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+start(saved);
+self.claude?.hot?.ready?.(d=>{if(valid(d))start(d)});
+}
+</script></body></html>
