@@ -1,4 +1,7 @@
-"""Build ../level_sketch_calculator.html (offline, one file) from index.html.
+"""Build the two offline calculators, one file each, from index.html:
+
+  ../Level Sketch for Closed Tank v.1.0.html                     no GitHub link
+  ../Level Sketch for Closed Tank v.1.0 (lvsketch-script).html   with the GitHub link
 
 Adds the embedded font, the Print button and the A4 print layout.
 Run: python form/build_offline.py
@@ -7,7 +10,8 @@ import re,sys,base64
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 FN={'ibm-plex-sans':'IBM Plex Sans','source-sans-3':'Source Sans 3','inter':'Inter'}
-font=sys.argv[1] if len(sys.argv)>1 else 'ibm-plex-sans';out=sys.argv[2] if len(sys.argv)>2 else HERE.parent/'level_sketch_calculator.html'
+font=sys.argv[1] if len(sys.argv)>1 else 'ibm-plex-sans';out=Path(sys.argv[2]) if len(sys.argv)>2 else HERE.parent
+NAME='Level Sketch for Closed Tank v.1.0'
 def face(sub,w,rng):
     b=base64.b64encode(open(HERE/f'fonts/{font}/package/files/{font}-{sub}-{w}-normal.woff2','rb').read()).decode()
     return f'@font-face{{font-family:"{FN[font]}";font-weight:{w};src:url(data:font/woff2;base64,{b}) format("woff2");unicode-range:{rng}}}\n'
@@ -43,5 +47,11 @@ header::after{margin-top:2.5mm}#gh{top:1px;right:0;font-size:10px;gap:4px;line-h
 r('Load example</button>','Load example</button><button type="button" id="print">Print</button>')
 r("const usable=","$('print').onclick=()=>print();\nconst usable=")
 assert not re.search(r'(src|url\()=?["\']?http|<link',s) and 'Hanken' not in s
-open(out,'w',encoding='utf-8').write(s)
-#,'w').write(s)
+def save(name,t):
+    # The page title is also the file name the browser suggests for the PDF
+    t,n=re.subn(r'<title>.*?</title>',f'<title>{name}</title>',t);assert n==1
+    (out/f'{name}.html').write_text(t,encoding='utf-8')
+save(f'{NAME} (lvsketch-script)',s)
+t,n=re.subn(r'\n<a id="gh".*?</a>','',s,flags=re.S);assert n==1
+t=re.sub(r'#gh[^{}]*\{[^}]*\}','',t).replace('@media screen and (max-width:640px){}','');assert 'gh' not in re.findall(r'id="(\w+)"',t) and 'arcandra' not in t and 'github' not in t.lower()
+save(NAME,t)

@@ -4,7 +4,12 @@ Calculates the LRV (4 mA) and URV (20 mA) of a DP level transmitter on a closed 
 
 ## Use it
 
-Download `level_sketch_calculator.html` and open it in a browser. It is one file and works offline.
+Download one of the two versions and open it in a browser. Each is one file and works offline. They are the same except for the link at the top right.
+
+| File | GitHub link at the top right |
+|---|---|
+| `Level Sketch for Closed Tank v.1.0.html` | No |
+| `Level Sketch for Closed Tank v.1.0 (lvsketch-script).html` | Yes |
 
 1. Choose the transmitter type and pressure unit.
 2. Enter the elevations (mm) and specific gravities.
@@ -30,13 +35,13 @@ Check the results against your own calibration data before you use them on a rea
 
 | File | What it is |
 |---|---|
-| `level_sketch_calculator.html` | The calculator. Built from `form/`, so don't edit it by hand. |
+| `Level Sketch for Closed Tank v.1.0*.html` | The calculator, two versions. Built from `form/`, so don't edit them by hand. |
 | `form/index.html` | Source of the calculator |
-| `form/build_offline.py` | Builds the calculator, with the font, Print button and A4 layout |
+| `form/build_offline.py` | Builds both versions, with the font, Print button and A4 layout |
 | `closed_tank_level_sketch.py` | Python version that asks for the values in a terminal (Python 3.8 or newer, no extra packages) |
 | `examples/` | Example sheets from the Python version |
 
-To rebuild the calculator after a change to the source:
+To rebuild both versions after a change to the source:
 
 ```
 python form/build_offline.py
