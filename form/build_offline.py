@@ -33,7 +33,7 @@ main{display:flex;flex-direction:column;flex:1;padding-top:3.5mm}main>div{displa
 h1{font-size:20px;margin-bottom:4px}#sub{font-size:11px}h2{font-size:14px;margin-bottom:5px}p{margin-bottom:3px}small{font-size:10.5px}.res strong{font-size:20px}
 #svg{overflow:visible}#svg svg{min-width:0;max-width:none;margin:0 auto;width:auto;height:100mm}.note{margin:0;padding:6px 10px}th,td{padding:5px 4px}table{font-size:12px}
 #steps{display:block}#steps .b{padding:3px 0 4px}#steps p{margin:0 0 1px}#steps b{font-size:14px}
-header::after{margin-top:2.5mm}
+header::after{margin-top:2.5mm}#gh{top:1px;right:0;font-size:10px;gap:4px;line-height:14px}#gh svg{width:12px;height:12px}#gh img{width:14px;height:14px}
 #sheet>#sign{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 84mm;gap:6mm}#notes{display:flex;flex-direction:column}#notes div{flex:1;border-bottom:1px solid var(--rule);font-size:12px}#sign table{max-width:none}#sign th{padding:0 2px;font-size:8.5px;line-height:1.4}#sign td{height:16mm;font-size:8.5px;line-height:1.25;padding:2px 3px}
 /* Result group: rounded box. The sketch has a fixed size, centred in the space between the groups */
 #warn:not(:empty)~#draw #svg svg{height:80mm}#warn .note{padding:4px 10px;font-size:10.5px;line-height:1.3}#warn .note ul{margin-top:1px}
@@ -42,6 +42,6 @@ header::after{margin-top:2.5mm}
 </style>''')
 r('Load example</button>','Load example</button><button type="button" id="print">Print</button>')
 r("const usable=","$('print').onclick=()=>print();\nconst usable=")
-assert 'http' not in s and 'Hanken' not in s
+assert not re.search(r'(src|url\()=?["\']?http|<link',s) and 'Hanken' not in s
 open(out,'w',encoding='utf-8').write(s)
 #,'w').write(s)
